@@ -42,7 +42,7 @@ If an answer opens new questions (e.g. "what about toy data?"), ask them in a se
 
 ### 3. Add the helper module
 
-Copy `scripts/explain.py` from this skill into the project root (or the package folder that every module can import). It provides `enable`, `header`, `say`, `detail`, `once`, `show_step`, `end_first_batch` and `t`. It has no dependencies. `EXPLAIN=1` also turns it on, which helps in notebooks and scripts without argparse.
+Copy `scripts/explain.py` from this skill into the project root (or the package folder that every module can import). It provides `enable`, `plan`, `header`, `sub`, `say`, `detail`, `once`, `show_step`, `end_first_batch`, `wrote`, `quiet` and `t`. Its docstring shows the output layout: numbered stages (`━━ [3] utils.py · loading data ━━`), calls nested under them with `├─▸`, tree-indented lines, and an automatic `done in X s` block listing every file written. Colours appear only on a terminal (`NO_COLOR` turns them off). It has no dependencies. `EXPLAIN=1` also turns it on, which helps in notebooks and scripts without argparse.
 
 Keep the helper in its own module rather than in `utils.py`. Model files and utils import it, and a separate module avoids import cycles.
 
@@ -75,15 +75,21 @@ Go file by file through the path the user runs. Patterns that work:
 
 | Where | What to print |
 |---|---|
-| Entry point | one line saying what the chosen mode does and which task or part it serves |
+| Entry point | `plan([...])` with the stages in order, then one line saying what the chosen mode does and which task it serves |
 | Arguments | the values that matter for this mode, with units (`eps=0.0078 (2/255)`) |
 | Data loading | dataset sizes, one sample's shape and value range, batch count, preprocessing that matters later (e.g. "not normalised here; the model normalises") |
-| Model build / first forward | parameter count; shapes through each stage, wrapped in `once("key")` so they print once |
+| Model build / first forward | `sub()` + parameter count; shapes through each stage, wrapped in `once("key")` so they print once |
 | Core algorithm | `header()` with a why line that names the idea (the paper concept, the assignment task); then key shapes |
 | Loops | `if explain.show_step(i, steps): explain.detail(...)` with loss, progress metric (e.g. "fooled 3/9"), constraint values |
 | End of batch | `explain.end_first_batch()` right after the per-batch summary |
 | Checks / asserts | after they pass, say what was proven ("max\|delta\| = 2.000/255 <= eps") |
-| Outputs | which files were written and what each one holds |
+| Outputs | `wrote(path, "what it holds")` after each save; the end block lists them (no extra line mid-run) |
+
+Rules for the layout:
+- `header()` only for top-level stages the user should count (args, data, model, the mode's main function, final numbers). A function called **inside** a stage (a forward hook, an attack, a mask builder, a per-batch block) uses `sub()`, and its lines use `detail()` so they sit under it.
+- A helper called many times (e.g. Grad-CAM 4×) gets the full explanation once (`once("key")`) and a one-line `-> name: result` on later calls. Repeating a 5-line block is the main source of noise.
+- Wrap noisy library calls (dataset download messages) in `with explain.quiet():`. `enable()` already hides `FutureWarning`s.
+- Never explain with a dummy input (e.g. `torch.zeros`): the first-forward prints would show a meaningless range. Let the first real batch trigger them.
 
 Rules for the text:
 - The **why** names the purpose in domain terms ("push the prediction away from the true class y"), not the mechanics ("compute the gradient").
