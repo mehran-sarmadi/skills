@@ -16,7 +16,7 @@ Grounding: prequestioning (questions before reading improve learning of the ques
 | 2 | Reading setup | PDF viewer + Markdown checkboxes in VS Code / Obsidian |
 | 3 | Session style | Static files generated up front; optional `check` command grades typed answers |
 | 4 | Depth | No Quick/Standard/Deep modes. Every question has a priority (⭐ Essential, ◆ Important, ○ Optional); the learner filters at reading time |
-| 5 | Unit of work | A chunk: 5–15 min of reading, ~1 question per key idea, at most 8 questions + a recap prompt. Long sections are split |
+| 5 | Unit of work | A chunk: 5–15 min of reading, one question per key idea (plus one per figure, table or equation that carries meaning) + a recap prompt. No upper or lower limit on the count beyond one; see 24. Long sections are split by meaning |
 | 6 | Architecture | Planner → parallel per-chunk generators → independent reviewer → one targeted fix round. Single-agent + reviewer is the baseline to beat in evals |
 | 7 | Answer key | Every answer has a location (page, section, Fig./Eq./Table) and a tag: `[stated]` or `[inferred]` |
 | 8 | Scope | Figures, tables, key equations: yes. Related work: a few questions. Appendix: only on request. References: never |
@@ -24,7 +24,7 @@ Grounding: prequestioning (questions before reading improve learning of the ques
 | 10 | Language | English, matching the paper's terminology |
 | 11 | Guide format | Per chunk: heading with pages and minutes, one-line orientation (no answers), checkbox questions with priority symbol, recap prompt. Question types shape the writing but are not shown |
 | 12 | Prerequisites | "Before you start" box at the top: at most 5 assumed concepts, one line each |
-| 13 | Wrap-up | 3–5 whole-paper synthesis questions after the last chunk |
+| 13 | Wrap-up | Whole-document synthesis questions after the last chunk, one per main thread |
 | 14 | Answer checking | The learner types answers in chat: `check chunk 4: ...`. Claude grades against answers.md and the paper |
 | 15 | Review loop | At most one fix round, only for failed chunks; remaining issues are listed in `.work/review.md` |
 | 16 | Triggering | Explicit only: `/question-driven-learning` (`disable-model-invocation: true`) |
@@ -35,6 +35,7 @@ Grounding: prequestioning (questions before reading improve learning of the ques
 | 21 | Learning material vs paper | Skeleton is goal / main concepts / how they connect instead of problem / contributions. Question mix adds definition, worked-example, connection and apply-it questions; fewer critical ones. Wrap-up is practice (explain the main idea, small problems with worked answers), plus an optional pointer to 1–3 end-of-chapter exercises |
 | 22 | Slides | Chunks by topic, typically 8–20 slides. Locations are slide numbers. Terse slides: still ask about essential ideas, tag `[inferred]` and give the missing explanation in the answer; the guide warns that this is expected |
 | 23 | Wrap-up checking | `check wrap-up: W.1 ...`; for apply-it and practice items, valid alternative reasoning counts |
+| 24 | Question counts | Content decides, not a fixed number. No cap per chunk (was 8): a dense chunk is re-read rather than split or trimmed, and the guide's "How to use" says so. No essential quota (was 1–3); zero is allowed. Apply-it questions wherever the chunk teaches something applicable (was at most 1–2). Filler is the risk a cap used to limit: the generator asks only about key ideas and figures, tables or equations that carry meaning, and the reviewer flags filler. Prerequisites stay at most 5 and chunks stay 5–15 min: those limit attention, not coverage. Decided 2026-12-04 |
 
 ## Commands
 

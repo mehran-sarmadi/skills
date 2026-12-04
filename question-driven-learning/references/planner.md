@@ -67,6 +67,6 @@ Guidance on the fields:
 - `pages` are **PDF page numbers** (what the Read tool uses), not the numbers printed on the page. For slides they are also the slide numbers.
 - `prerequisites`: at most 5 concepts the document assumes but does not explain, which a PhD student in a neighbouring area might not know. Skip anything the document itself defines. For a chapter or lecture, earlier chapters or lectures are a common source; say so in the definition.
 - `orientation` must not answer any likely question. "How the authors find a direction that controls refusal" is fine; "The authors use difference-in-means" is a spoiler.
-- `synthesis`: 3–5 whole-document items that only make sense after reading everything, as described for your type in `material-types.md`. Write their answers too.
+- `synthesis`: whole-document items, one per main thread of the document, that only make sense after reading everything, as described for your type in `material-types.md`. Write their answers too.
 
 Write the file with valid JSON, then return a one-paragraph summary: material type, number of chunks, total minutes, anything unusual about the document.

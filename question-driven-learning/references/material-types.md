@@ -13,7 +13,7 @@ A research paper or preprint.
 - Skeleton: `problem`, `core_idea`, `contributions`, `notation`.
 - Chunks: 1–3 pages of a dense two-column paper, split along the paper's sections.
 - Question mix: factual, conceptual, mechanistic, mathematical, reasoning (why this design choice), critical (assumptions, failure modes). Figures, tables and key equations by number.
-- Wrap-up (`synthesis`): 3–5 whole-paper questions: the contribution in one sentence, the weakest assumption, how the parts fit together, how a researcher could use or extend the work.
+- Wrap-up (`synthesis`): whole-paper questions, one per main thread of the paper, such as the contribution in one sentence, the weakest assumption, how the parts fit together, how a researcher could use or extend the work.
 - Scope: related work gets few questions; appendix only on request; never the references.
 
 ## chapter
@@ -26,9 +26,9 @@ One chapter (or a page range) of a textbook or monograph.
   - **worked example**: "In Example 3.2, what is the key step that makes the integral tractable?"
   - **mechanistic / mathematical**: what a theorem, algorithm or equation says, step by step or term by term.
   - **connection**: how this concept relates to an earlier one in the chapter, or differs from a similar one.
-  - **apply it**: a small new case the text does not cover, answerable by applying what the chunk taught ("What would the estimator give if all samples were equal?"). At most one or two per chunk; tag their answers `[inferred]`.
+  - **apply it**: a small new case the text does not cover, answerable by applying what the chunk taught ("What would the estimator give if all samples were equal?"). Ask one wherever the chunk teaches something that can be applied, and none where it doesn't; tag their answers `[inferred]`.
   - Proofs: ask about the idea or the key step of a proof, not every line.
-- Wrap-up (`synthesis`): 3–5 practice items: explain the chapter's main idea in a few sentences, plus short problems that apply its concepts, with worked answers. If the chapter ends with exercises, the planner may add one line recommending 1–3 of them by number ("Try Exercises 3.4 and 3.7: they practise X"), without solving them.
+- Wrap-up (`synthesis`): practice items, as many as the main concepts need: explain the chapter's main idea in a few sentences, plus short problems that apply its concepts, with worked answers. If the chapter ends with exercises, the planner may add one line recommending 1–3 of them by number ("Try Exercises 3.4 and 3.7: they practise X"), without solving them.
 - Scope: end-of-chapter exercises, bibliographic notes and "further reading" get no chunk questions. Margin boxes and asides only if they carry a real idea.
 
 ## notes

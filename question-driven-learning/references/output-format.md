@@ -9,7 +9,7 @@ Use `material` from `plan.json` for the few wording differences below (noted inl
 ```markdown
 # <Title>: study guide
 
-**How to use:** for each chunk, read its questions first, then read the pages (or slides) to find the answers. Answer each one in your head *without looking*, then tick it. Stuck? Mark it and move on.
+**How to use:** for each chunk, read its questions first, then read the pages (or slides) to find the answers. Answer each one in your head *without looking*, then tick it. Stuck? Mark it and move on. Some chunks have many questions: read the chunk more than once if you need to, rather than trying to hold every question at once.
 **Low energy?** Do only the ⭐ questions. · ⭐ essential · ◆ important · ○ optional
 **Total:** <N> chunks · <Q> questions (<E> ⭐) · ~<M> min
 **Check answers:** `/question-driven-learning check chunk 3: Q3.1 ... Q3.2 ...` · Answer key: `answers.md` (spoilers)
