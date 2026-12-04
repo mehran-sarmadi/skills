@@ -1,0 +1,68 @@
+# question-driven-learning: design
+
+Agreed in a grilling session on 2026-12-04. This file records *why* the skill is shaped the way it is; the skill itself is `SKILL.md` plus `references/`.
+
+## Problem
+
+Reading a research paper is a large, vague task with a delayed reward, and attention runs out before the paper does. The skill turns a paper into a sequence of small, ordered missions: before reading each chunk, the learner reads that chunk's questions, then reads the text to find the answers, answers in their head without looking, ticks the box, and moves on.
+
+Grounding: prequestioning (questions before reading improve learning of the questioned material), retrieval practice and self-explanation (answer without looking), chunking (small units), visible progress.
+
+## Decisions
+
+| # | Decision | Choice |
+|---|---|---|
+| 1 | Input | Local PDF path only (paper mode only for v1) |
+| 2 | Reading setup | PDF viewer + Markdown checkboxes in VS Code / Obsidian |
+| 3 | Session style | Static files generated up front; optional `check` command grades typed answers |
+| 4 | Depth | No Quick/Standard/Deep modes. Every question has a priority (⭐ Essential, ◆ Important, ○ Optional); the learner filters at reading time |
+| 5 | Unit of work | A chunk: 5–15 min of reading, ~1 question per key idea, at most 8 questions + a recap prompt. Long sections are split |
+| 6 | Architecture | Planner → parallel per-chunk generators → independent reviewer → one targeted fix round. Single-agent + reviewer is the baseline to beat in evals |
+| 7 | Answer key | Every answer has a location (page, section, Fig./Eq./Table) and a tag: `[stated]` or `[inferred]` |
+| 8 | Scope | Figures, tables, key equations: yes. Related work: a few questions. Appendix: only on request. References: never |
+| 9 | Output location | `<pdf-dir>/<pdf-stem>-study/` with `guide.md`, `answers.md`, `.work/` |
+| 10 | Language | English, matching the paper's terminology |
+| 11 | Guide format | Per chunk: heading with pages and minutes, one-line orientation (no answers), checkbox questions with priority symbol, recap prompt. Question types shape the writing but are not shown |
+| 12 | Prerequisites | "Before you start" box at the top: at most 5 assumed concepts, one line each |
+| 13 | Wrap-up | 3–5 whole-paper synthesis questions after the last chunk |
+| 14 | Answer checking | The learner types answers in chat: `check chunk 4: ...`. Claude grades against answers.md and the paper |
+| 15 | Review loop | At most one fix round, only for failed chunks; remaining issues are listed in `.work/review.md` |
+| 16 | Triggering | Explicit only: `/question-driven-learning` (`disable-model-invocation: true`) |
+| 17 | Models | Generators on Sonnet; planner and reviewer on the session model |
+| 18 | Existing study folder | Ask first; if regenerating, write to `<stem>-study-2/` (never overwrite) |
+
+## Commands
+
+```
+/question-driven-learning papers/refusal.pdf              # generate study folder
+/question-driven-learning papers/refusal.pdf appendix     # also cover the appendix
+/question-driven-learning check chunk 4: Q4.1 ... Q4.2 ...  # grade typed answers
+```
+
+## Pipeline
+
+```
+PDF ──► Planner (whole paper)
+          └─► .work/plan.json: skeleton, prerequisites, chunk map (pages, key ideas,
+              figures/equations, orientation), synthesis questions + answers
+      ──► Generators, one per chunk, in parallel (Sonnet)
+          input: skeleton + chunk entry; each reads its own pages from the PDF
+          └─► .work/chunk-<id>.md: questions + answers + locations + tags
+      ──► Reviewer (whole paper, fresh context)
+          checks coverage, correctness, order, answer leakage, duplicates, clarity
+          └─► .work/review.md: PASS/FAIL per chunk with concrete issues
+      ──► Fix: re-run generator for FAIL chunks only, with the issues (one round)
+      ──► Assemble: guide.md + answers.md (orchestrator)
+```
+
+Why the planner gives a skeleton to every generator: a chunk agent that sees only its pages cannot ask "why does this loss address the problem in §1?". The skeleton is small, so context stays cheap.
+
+Why the reviewer reads the paper itself rather than trusting the planner's key-idea list: it should catch what the planner missed, not just confirm the plan.
+
+## Deferred (v2+)
+
+- Evals on 2–3 papers the user knows well; compare multi-agent vs single-agent + reviewer, and Sonnet vs session-model generators.
+- Personal "concepts I know" profile to filter prerequisites.
+- Book and course modes.
+- Arxiv IDs/URLs as input.
+- HTML view with a progress bar.
