@@ -6,6 +6,7 @@ Personal [Claude Code](https://docs.claude.com/en/docs/claude-code) skills for s
 |---|---|---|
 | [question-driven-learning](question-driven-learning/) | Turns a PDF into questions to read *before* each part, with a separate answer key | `/question-driven-learning` only |
 | [study-digest](study-digest/) | Turns a PDF into a digest you keep *instead of* re-reading the source | `/study-digest` only |
+| [codebase-notebooks](codebase-notebooks/) | Turns a research repo into executed, CPU-only notebooks that run its original code on tiny inputs | `/codebase-notebooks` only |
 | [explain-with-prints](explain-with-prints/) | Adds switchable "learning prints" to Python code so you can watch it run | Automatically, or `/explain-with-prints` |
 | [my-grammarly](my-grammarly/) | Proofreads and polishes writing | Automatically, or `/my-grammarly` |
 
@@ -16,7 +17,7 @@ Clone the repo, then link each skill you want into `~/.claude/skills/`:
 ```bash
 git clone git@github.com:mehran-sarmadi/skills.git ~/skills
 mkdir -p ~/.claude/skills
-for s in question-driven-learning study-digest explain-with-prints my-grammarly; do
+for s in question-driven-learning study-digest codebase-notebooks explain-with-prints my-grammarly; do
   ln -s ~/skills/$s ~/.claude/skills/$s
 done
 ```
@@ -27,6 +28,7 @@ With symlinks, a `git pull` updates the skills. Start a new Claude Code session 
 - The two PDF skills read local PDFs with Claude Code's Read tool.
 - `study-digest` crops figures with [uv](https://docs.astral.sh/uv/) (`uv run --with pymupdf`, nothing else to install). Without `uv` it falls back to whole pages via `pdftoppm` (poppler-utils).
 - `pdfinfo` (poppler-utils) is used for page counts if present.
+- `codebase-notebooks` needs [uv](https://docs.astral.sh/uv/): it runs Jupyter through `uv run --with`, so nothing has to be installed.
 
 ---
 
@@ -98,6 +100,35 @@ Both write into the same `<stem>-study/` folder and neither needs the other.
 1. `/question-driven-learning paper.pdf`: read the paper chunk by chunk with `guide.md`. This is where the understanding comes from.
 2. `/study-digest paper.pdf`: tick the digest's sections, add your notes and open questions, and stop.
 3. Later, open `digest.md` instead of the PDF, and re-test yourself with `guide.md`.
+
+---
+
+## codebase-notebooks
+
+For understanding how a paper's method is actually implemented. The skill builds notebooks in `<repo>/codebase_understanding/` that import the repo's **original** functions and classes and run them on tiny, deterministic inputs on a CPU, so every value you see is one the real code produced. It never edits the repo.
+
+```text
+/codebase-notebooks ~/research/my-repo
+/codebase-notebooks ~/research/my-repo --paper paper.pdf
+/codebase-notebooks ~/research/my-repo aggregation
+/codebase-notebooks ~/research/my-repo --overview
+```
+
+Arguments after the repo are optional and in any order:
+- a **target** (a file, `module.Class`, a function, or a concept word): only that part and what it depends on.
+- `--paper <file.pdf>`: add a notebook that maps the paper's equations to the code, marking each as implemented, differs, not found, code only or uncertain.
+- `--overview`: only the overview notebook.
+
+Without a target it covers everything reachable from the main entry point, and pauses once to show you the plan before writing.
+
+**Output**, in `<repo>/codebase_understanding/` (kept out of git with `.git/info/exclude`):
+- `00_overview.ipynb`: what the repo does, a flowchart of the execution path, the config keys that matter, and a map of the other notebooks.
+- `NN_<concept>.ipynb`: one notebook per concept, not per file. Each important function gets its purpose, source location, an input/output table, a real call, and an **Educational Decomposition** that re-runs it step by step and asserts the result equals the original. Some functions also get a playground to change inputs in.
+- `coverage.md`: every part of the code and how it was handled (✅ full or light, 📋 summarized, ⏭️ out of scope, ❌ failed, ⚠️ missing).
+
+Open them with `uv run --with jupyterlab jupyter lab codebase_understanding/`, using the same Python environment the skill reports, so the imports work. Results that depend on trained weights are marked **Mechanism only** when random weights were used. Your edited notebooks are never overwritten: a re-run writes `<name>.new.ipynb`.
+
+**When to use which:** use `explain-with-prints` to watch the whole program run, and `codebase-notebooks` to study one mechanism at a time.
 
 ---
 
