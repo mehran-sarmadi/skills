@@ -1,6 +1,6 @@
 # question-driven-learning: design
 
-Agreed in a grilling session on 2026-12-04. This file records *why* the skill is shaped the way it is; the skill itself is `SKILL.md` plus `references/`.
+Agreed in a grilling session on 2026-12-04; decisions 19–23 (other material types) added the same day with defaults chosen by Claude, to be revised after real use. This file records *why* the skill is shaped the way it is; the skill itself is `SKILL.md` plus `references/`.
 
 ## Problem
 
@@ -12,7 +12,7 @@ Grounding: prequestioning (questions before reading improve learning of the ques
 
 | # | Decision | Choice |
 |---|---|---|
-| 1 | Input | Local PDF path only (paper mode only for v1) |
+| 1 | Input | Local PDF path only. Papers, book chapters, lecture notes and slides (see 19–23) |
 | 2 | Reading setup | PDF viewer + Markdown checkboxes in VS Code / Obsidian |
 | 3 | Session style | Static files generated up front; optional `check` command grades typed answers |
 | 4 | Depth | No Quick/Standard/Deep modes. Every question has a priority (⭐ Essential, ◆ Important, ○ Optional); the learner filters at reading time |
@@ -30,13 +30,21 @@ Grounding: prequestioning (questions before reading improve learning of the ques
 | 16 | Triggering | Explicit only: `/question-driven-learning` (`disable-model-invocation: true`) |
 | 17 | Models | Generators on Sonnet; planner and reviewer on the session model |
 | 18 | Existing study folder | Ask first; if regenerating, write to `<stem>-study-2/` (never overwrite) |
+| 19 | Material types | `paper`, `chapter`, `notes`, `slides`. Optional argument; otherwise the planner detects it and the report names it. One pipeline; the differences live in `references/material-types.md`, which every agent reads |
+| 20 | Whole books | Not one guide. `pages A-B` selects a chapter; with no range and >60 pages (>150 for slides) the coordinator lists chapters from the table of contents and asks. Folder `<stem>-pA-B-study/` so chapters don't collide |
+| 21 | Learning material vs paper | Skeleton is goal / main concepts / how they connect instead of problem / contributions. Question mix adds definition, worked-example, connection and apply-it questions; fewer critical ones. Wrap-up is practice (explain the main idea, small problems with worked answers), plus an optional pointer to 1–3 end-of-chapter exercises |
+| 22 | Slides | Chunks by topic, typically 8–20 slides. Locations are slide numbers. Terse slides: still ask about essential ideas, tag `[inferred]` and give the missing explanation in the answer; the guide warns that this is expected |
+| 23 | Wrap-up checking | `check wrap-up: W.1 ...`; for apply-it and practice items, valid alternative reasoning counts |
 
 ## Commands
 
 ```
 /question-driven-learning papers/refusal.pdf              # generate study folder
 /question-driven-learning papers/refusal.pdf appendix     # also cover the appendix
+/question-driven-learning book.pdf chapter pages 45-80   # one chapter of a book
+/question-driven-learning lecture3.pdf slides             # a slide deck
 /question-driven-learning check chunk 4: Q4.1 ... Q4.2 ...  # grade typed answers
+/question-driven-learning check wrap-up: W.1 ...
 ```
 
 ## Pipeline
@@ -63,6 +71,6 @@ Why the reviewer reads the paper itself rather than trusting the planner's key-i
 
 - Evals on 2–3 papers the user knows well; compare multi-agent vs single-agent + reviewer, and Sonnet vs session-model generators.
 - Personal "concepts I know" profile to filter prerequisites.
-- Book and course modes.
+- Per-type evals: one chapter, one set of notes, one slide deck.
 - Arxiv IDs/URLs as input.
 - HTML view with a progress bar.
